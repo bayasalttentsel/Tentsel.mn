@@ -1,7 +1,8 @@
 /* Сайтын нийтлэг код: цэс ба хүсэлтийн маягт */
 var CONFIG = {
-  // Хүсэлт хүлээн авах үйлчилгээний хаяг (https://...). Хоосон үед имэйлийн программ нээгдэнэ.
-  FORM_ENDPOINT: '',
+  // Маягтыг info@ руу хүргэх үйлчилгээ (web3forms.com). Хоосон үед имэйлийн программ нээгдэнэ.
+  FORM_ENDPOINT: 'https://api.web3forms.com/submit',
+  FORM_KEY: '91ddce2f-dfaf-416a-9807-9c460c0fd9cb',
   EMAIL: 'info@tentsel.mn',
   PHONE: '9923-9893'
 };
@@ -42,12 +43,18 @@ var CONFIG = {
     btn.disabled = true; status.textContent = 'Илгээж байна…';
     fetch(CONFIG.FORM_ENDPOINT, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ subject: subject, message: text, email: form.email.value || undefined })
+      body: JSON.stringify({ access_key: CONFIG.FORM_KEY, from_name: 'tentsel.mn', subject: subject, message: text, replyto: form.email.value || undefined })
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (d) {
+      if (d.success === false) throw new Error('form');
       form.reset(); status.textContent = 'Хүсэлтийг хүлээн авлаа. Бид тантай удахгүй холбогдоно.'; if (done) done();
     }).catch(function () {
-      status.textContent = 'Илгээж чадсангүй. Дахин оролдох эсвэл ' + CONFIG.PHONE + ' дугаарт залгана уу.';
+      status.textContent = 'Илгээж чадсангүй. ' + CONFIG.PHONE + ' дугаарт залгах эсвэл ';
+      var a = document.createElement('a');
+      a.href = 'mailto:' + CONFIG.EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+      a.textContent = 'имэйлээр илгээнэ үү'; status.append(a, '.');
     }).then(function () { btn.disabled = false; });
   };
 
